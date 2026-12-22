@@ -2,7 +2,7 @@
 
 FuckClip 是一个 Android 剪贴板权限管理模块。它通过 [LibXposed API 102](https://github.com/libxposed/api) 在系统服务中拦截标准剪贴板操作，让你按应用决定谁可以读取、写入或清空剪贴板。
 
-[简体中文](#安装与激活) · [English](#english) · [Releases](https://github.com/wangyupwp/FuckClip/releases) · [MIT License](LICENSE)
+[简体中文](#安装与激活) · [English](#english) · [Releases](https://github.com/wangyupwp/FuckClip/releases) · [MITNC-1.0](LICENSE) · [上游 MIT 许可](LICENSE-MIT)
 
 ## 安装与激活
 
@@ -40,6 +40,7 @@ FuckClip 是一个 Android 剪贴板权限管理模块。它通过 [LibXposed AP
 - 在 **设置 → 数据** 导入或导出 JSON 格式的应用规则。规则备份不包含使用记录。
 - 支持简体中文、繁體中文和英语。可切换浅色、深色、纯黑和跟随系统主题，也可在支持的设备上使用动态配色。
 - 应用内更新检查 [wangyupwp/FuckClip 的 GitHub Releases](https://github.com/wangyupwp/FuckClip/releases)，可下载匹配架构的 APK 并交由 Android 安装器处理。
+- 正在开发的界面改版采用 Miuix，并支持在更新弹窗中以 Markdown 显示版本说明。
 
 ## 本地构建
 
@@ -51,7 +52,15 @@ python3 tools/check_translations.py
 ./gradlew :app:assembleRelease
 ```
 
-Windows PowerShell 使用 `python` 和 `.\gradlew.bat`。APK 输出位于 `app/build/outputs/apk/`。构建会生成 `arm64-v8a`、`armeabi-v7a`、`x86_64` 和 `universal` 四种 APK。
+在 Windows PowerShell 中运行以下命令。
+
+```powershell
+python tools/check_translations.py
+.\gradlew.bat testDebugUnitTest assembleDebug
+.\gradlew.bat :app:assembleRelease
+```
+
+APK 输出位于 `app/build/outputs/apk/debug/` 和 `app/build/outputs/apk/release/`。每种构建都会生成 `arm64-v8a`、`armeabi-v7a`、`x86_64` 和 `universal` 四种 APK。
 
 ## 项目结构
 
@@ -74,4 +83,8 @@ FuckClip adds per-app **Ask**, **Allow**, and **Deny** policies to Android clipb
 
 ## 许可与致谢
 
-本项目采用 [MIT 许可证](LICENSE)。感谢原作者 [nlifew](https://github.com/nlifew)、重构维护者 [Cail-Gainey](https://github.com/Cail-Gainey)，以及 [LibXposed](https://github.com/libxposed)、[MaterialKolor](https://github.com/jordond/MaterialKolor) 和 [Koin](https://insert-koin.io/) 项目。
+自引入本许可的提交起，本分支中由 wangyupwp 持有版权的新增和修改部分采用 [MIT + NO CLAUDE 许可证（MITNC-1.0）](LICENSE)。该许可排除 Anthropic, PBC 及第 2 条定义的其他主体，属于源码可用许可。许可证原文及使用说明见 [the-shop/mitnc](https://github.com/the-shop/mitnc)。
+
+原作者 [nlifew](https://github.com/nlifew) 和重构维护者 [Cail-Gainey](https://github.com/Cail-Gainey) 的上游代码继续适用 [MIT 许可证](LICENSE-MIT)。第三方依赖遵循各自的许可证。
+
+感谢 [LibXposed](https://github.com/libxposed)、[MaterialKolor](https://github.com/jordond/MaterialKolor) 和 [Koin](https://insert-koin.io/) 项目。

@@ -116,6 +116,10 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.material.kolor)
+    implementation(libs.miuix)
+    implementation(libs.markwon.core)
+    implementation(libs.markwon.tables)
+    implementation(libs.markwon.strikethrough)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     // DI
