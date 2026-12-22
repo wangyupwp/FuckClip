@@ -40,7 +40,7 @@ FuckClip 是一个 Android 剪贴板权限管理模块。它通过 [LibXposed AP
 - 在 **设置 → 数据** 导入或导出 JSON 格式的应用规则。规则备份不包含使用记录。
 - 支持简体中文、繁體中文和英语。可切换浅色、深色、纯黑和跟随系统主题，也可在支持的设备上使用动态配色。
 - 应用内更新检查 [wangyupwp/FuckClip 的 GitHub Releases](https://github.com/wangyupwp/FuckClip/releases)，可下载匹配架构的 APK 并交由 Android 安装器处理。
-- 正在开发的界面改版采用 Miuix，并支持在更新弹窗中以 Markdown 显示版本说明。
+- 管理界面采用 Miuix。检测到新版本时，更新弹窗以 Markdown 显示版本说明，支持标题、列表、引用、代码、表格、删除线和可点击的链接。
 
 ## 本地构建
 

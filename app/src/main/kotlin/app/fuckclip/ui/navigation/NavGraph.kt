@@ -1,28 +1,36 @@
 package app.fuckclip.ui.navigation
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -38,6 +46,13 @@ import app.fuckclip.ui.settings.UpdateDialogHost
 import app.fuckclip.ui.theme.ThemeScreen
 import app.fuckclip.ui.whitelist.WhitelistScreen
 import org.koin.compose.koinInject
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.G2RoundedCornerShape
 
 /**
  * Enumeration of navigation destinations available in the bottom navigation bar.
@@ -117,99 +132,37 @@ fun MainNavHost(
     val currentRoute = navBackStackEntry?.destination?.route
     val isFloatingNav by settingsRepository.isFloatingNavEnabled.collectAsStateWithLifecycle()
 
-    val showBottomBar = navItems.any { it.route == currentRoute }
+    fun navigateToTab(screen: Screen) {
+        if (currentRoute == screen.route) return
+        navController.navigate(screen.route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
 
     Scaffold(
         modifier = modifier,
         bottomBar = {
-            if (showBottomBar) {
-                if (isFloatingNav) {
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 24.dp, vertical = 12.dp),
-                        shape = RoundedCornerShape(28.dp),
-                        tonalElevation = 4.dp,
-                        shadowElevation = 8.dp,
-                        color = MaterialTheme.colorScheme.surfaceContainer
-                    ) {
-                        NavigationBar(
-                            containerColor = Color.Transparent,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            navItems.forEach { screen ->
-                                val selected = currentRoute == screen.route
-                                NavigationBarItem(
-                                    selected = selected,
-                                    onClick = {
-                                        if (!selected) {
-                                            navController.navigate(screen.route) {
-                                                popUpTo(navController.graph.findStartDestination().id) {
-                                                    saveState = true
-                                                }
-                                                launchSingleTop = true
-                                                restoreState = true
-                                            }
-                                        }
-                                    },
-                                    icon = { Icon(screen.icon, contentDescription = stringResource(screen.titleRes)) },
-                                    alwaysShowLabel = false
-                                )
-                            }
-                        }
-                    }
-                } else {
-                    NavigationBar {
-                        navItems.forEach { screen ->
-                            val selected = currentRoute == screen.route
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = {
-                                    if (!selected) {
-                                        navController.navigate(screen.route) {
-                                            popUpTo(navController.graph.findStartDestination().id) {
-                                                saveState = true
-                                            }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
-                                    }
-                                },
-                                icon = { Icon(screen.icon, contentDescription = null) },
-                                label = { Text(stringResource(screen.titleRes)) }
-                            )
-                        }
-                    }
-                }
+            if (navItems.any { it.route == currentRoute }) {
+                MainNavigationBar(currentRoute, isFloatingNav, ::navigateToTab)
             }
         }
     ) { paddingValues ->
         NavHost(
             navController = navController,
             startDestination = Screen.Home.route,
-            modifier = Modifier.padding(paddingValues)
+            modifier = Modifier
+                .padding(paddingValues)
+                .consumeWindowInsets(paddingValues)
         ) {
             composable(Screen.Home.route) {
                 HomeScreen(
                     onNavigateToTheme = { navController.navigate("theme") },
-                    onNavigateToWhitelist = {
-                        navController.navigate(Screen.Whitelist.route) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
-                    onNavigateToLog = {
-                        navController.navigate(Screen.Log.route) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    }
+                    onNavigateToWhitelist = { navigateToTab(Screen.Whitelist) },
+                    onNavigateToLog = { navigateToTab(Screen.Log) }
                 )
             }
             composable(Screen.Whitelist.route) {
@@ -227,5 +180,79 @@ fun MainNavHost(
         }
 
         UpdateDialogHost()
+    }
+}
+
+@Composable
+private fun MainNavigationBar(
+    currentRoute: String?,
+    floating: Boolean,
+    onSelect: (Screen) -> Unit
+) {
+    val colors = MiuixTheme.colorScheme
+    if (floating) {
+        Surface(
+            modifier = Modifier
+                .navigationBarsPadding()
+                .padding(horizontal = 24.dp, vertical = 8.dp),
+            shape = G2RoundedCornerShape(28.dp),
+            color = colors.surfaceContainer,
+            border = BorderStroke(0.75.dp, colors.dividerLine),
+            shadowElevation = 4.dp
+        ) {
+            NavigationItems(currentRoute, floating = true, onSelect = onSelect)
+        }
+    } else {
+        Surface(color = colors.surfaceContainer) {
+            Column(Modifier.navigationBarsPadding()) {
+                HorizontalDivider()
+                NavigationItems(currentRoute, floating = false, onSelect = onSelect)
+            }
+        }
+    }
+}
+
+@Composable
+private fun NavigationItems(
+    currentRoute: String?,
+    floating: Boolean,
+    onSelect: (Screen) -> Unit
+) {
+    val colors = MiuixTheme.colorScheme
+    Row(Modifier.fillMaxWidth().selectableGroup()) {
+        navItems.forEach { screen ->
+            val selected = currentRoute == screen.route
+            val label = stringResource(screen.titleRes)
+            val tint = if (selected) colors.primary else colors.onSurfaceSecondary
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(G2RoundedCornerShape(16.dp))
+                    .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(screen) })
+                    .heightIn(min = if (floating) 56.dp else 64.dp)
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Icon(
+                    imageVector = screen.icon,
+                    contentDescription = if (floating) label else null,
+                    tint = tint,
+                    modifier = Modifier.size(24.dp)
+                )
+                if (!floating) {
+                    Text(
+                        text = label,
+                        color = tint,
+                        fontSize = 12.sp,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
     }
 }

@@ -9,11 +9,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Code
@@ -26,13 +24,6 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,7 +36,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import app.fuckclip.R
+import app.fuckclip.ui.component.MiuixDialog
 import org.koin.androidx.compose.koinViewModel
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
  * Settings and About screen containing app preferences, auto update toggles, throttle controls, and project credits.
@@ -110,175 +105,140 @@ fun SettingsScreen(
         )
 
         // General Settings Section
-        SettingsSectionTitle(title = stringResource(R.string.title_settings))
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
-        ) {
-            Column {
-                SettingsSwitchRow(
-                    icon = Icons.Default.Refresh,
-                    title = stringResource(R.string.settings_master_switch),
-                    subtitle = stringResource(R.string.settings_master_switch_summary),
-                    checked = masterEnabled,
-                    onCheckedChange = { viewModel.setMasterEnabled(it) }
-                )
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                SettingsActionRow(
-                    icon = Icons.Default.Palette,
-                    title = stringResource(R.string.title_theme),
-                    subtitle = stringResource(R.string.settings_theme_summary),
-                    onClick = onNavigateToTheme
-                )
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                SettingsActionRow(
-                    icon = Icons.Default.Language,
-                    title = stringResource(R.string.settings_language),
-                    subtitle = viewModel.supportedLanguages.firstOrNull { it.first == selectedLanguageTag }?.second
-                        ?: stringResource(R.string.language_follow_system),
-                    onClick = { showLanguageDialog = true }
-                )
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                SettingsSwitchRow(
-                    icon = Icons.Default.Visibility,
-                    title = stringResource(R.string.options_show_system),
-                    subtitle = stringResource(R.string.settings_show_system_summary),
-                    checked = showSystemApps,
-                    onCheckedChange = { viewModel.setShowSystemApps(it) }
-                )
-            }
+        SettingsSection(title = stringResource(R.string.title_settings)) {
+            SettingsSwitchRow(
+                icon = Icons.Default.Refresh,
+                title = stringResource(R.string.settings_master_switch),
+                subtitle = stringResource(R.string.settings_master_switch_summary),
+                checked = masterEnabled,
+                onCheckedChange = { viewModel.setMasterEnabled(it) }
+            )
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            SettingsActionRow(
+                icon = Icons.Default.Palette,
+                title = stringResource(R.string.title_theme),
+                subtitle = stringResource(R.string.settings_theme_summary),
+                onClick = onNavigateToTheme
+            )
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            SettingsActionRow(
+                icon = Icons.Default.Language,
+                title = stringResource(R.string.settings_language),
+                subtitle = viewModel.supportedLanguages.firstOrNull { it.first == selectedLanguageTag }?.second
+                    ?: stringResource(R.string.language_follow_system),
+                onClick = { showLanguageDialog = true }
+            )
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            SettingsSwitchRow(
+                icon = Icons.Default.Visibility,
+                title = stringResource(R.string.options_show_system),
+                subtitle = stringResource(R.string.settings_show_system_summary),
+                checked = showSystemApps,
+                onCheckedChange = { viewModel.setShowSystemApps(it) }
+            )
         }
 
         // Interception & Protection Section
-        SettingsSectionTitle(title = stringResource(R.string.settings_section_protection))
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
-        ) {
-            Column {
-                SettingsSwitchRow(
+        SettingsSection(title = stringResource(R.string.settings_section_protection)) {
+            SettingsSwitchRow(
+                icon = Icons.Default.Speed,
+                title = stringResource(R.string.home_rogue_throttle_title),
+                subtitle = stringResource(R.string.home_rogue_throttle_subtitle),
+                checked = rogueThrottleEnabled,
+                onCheckedChange = { viewModel.setRogueThrottleEnabled(it) }
+            )
+            if (rogueThrottleEnabled) {
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                SettingsActionRow(
                     icon = Icons.Default.Speed,
-                    title = stringResource(R.string.home_rogue_throttle_title),
-                    subtitle = stringResource(R.string.home_rogue_throttle_subtitle),
-                    checked = rogueThrottleEnabled,
-                    onCheckedChange = { viewModel.setRogueThrottleEnabled(it) }
+                    title = stringResource(R.string.home_rogue_throttle_config_title),
+                    subtitle = stringResource(
+                        R.string.home_rogue_throttle_status,
+                        denyCooldownSeconds,
+                        readTolerance,
+                        maxReadFrequency
+                    ),
+                    onClick = { showThrottleConfigDialog = true }
                 )
-                if (rogueThrottleEnabled) {
-                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                    SettingsActionRow(
-                        icon = Icons.Default.Speed,
-                        title = stringResource(R.string.home_rogue_throttle_config_title),
-                        subtitle = stringResource(
-                            R.string.home_rogue_throttle_status,
-                            denyCooldownSeconds,
-                            readTolerance,
-                            maxReadFrequency
-                        ),
-                        onClick = { showThrottleConfigDialog = true }
-                    )
-                }
             }
         }
 
         // Updates Section
-        SettingsSectionTitle(title = stringResource(R.string.settings_section_update))
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
-        ) {
-            Column {
-                SettingsSwitchRow(
-                    icon = Icons.Default.SystemUpdate,
-                    title = stringResource(R.string.settings_auto_update),
-                    subtitle = stringResource(R.string.settings_auto_update_summary),
-                    checked = isAutoUpdateCheckEnabled,
-                    onCheckedChange = { viewModel.setAutoUpdateCheckEnabled(it) }
-                )
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                SettingsActionRow(
-                    icon = Icons.Default.Refresh,
-                    title = stringResource(R.string.about_check_update),
-                    subtitle = stringResource(
-                        R.string.about_check_update_desc,
-                        viewModel.versionName,
-                        viewModel.versionCode
-                    ),
-                    onClick = { viewModel.checkForUpdates(manual = true) }
-                )
-            }
+        SettingsSection(title = stringResource(R.string.settings_section_update)) {
+            SettingsSwitchRow(
+                icon = Icons.Default.SystemUpdate,
+                title = stringResource(R.string.settings_auto_update),
+                subtitle = stringResource(R.string.settings_auto_update_summary),
+                checked = isAutoUpdateCheckEnabled,
+                onCheckedChange = { viewModel.setAutoUpdateCheckEnabled(it) }
+            )
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            SettingsActionRow(
+                icon = Icons.Default.Refresh,
+                title = stringResource(R.string.about_check_update),
+                subtitle = stringResource(
+                    R.string.about_check_update_desc,
+                    viewModel.versionName,
+                    viewModel.versionCode
+                ),
+                onClick = { viewModel.checkForUpdates(manual = true) }
+            )
         }
 
         // Data Management Section
-        SettingsSectionTitle(title = stringResource(R.string.settings_section_data))
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
-        ) {
-            Column {
-                SettingsActionRow(
-                    icon = Icons.Default.FileUpload,
-                    title = stringResource(R.string.settings_export_rules),
-                    subtitle = stringResource(R.string.settings_export_rules_summary),
-                    onClick = { exportLauncher.launch("fuckclip_rules_backup.json") }
-                )
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                SettingsActionRow(
-                    icon = Icons.Default.FileDownload,
-                    title = stringResource(R.string.settings_import_rules),
-                    subtitle = stringResource(R.string.settings_import_rules_summary),
-                    onClick = { importLauncher.launch(arrayOf("application/json", "*/*")) }
-                )
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                LogKeepAliveSetting()
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                SettingsActionRow(
-                    icon = Icons.Default.DeleteSweep,
-                    title = stringResource(R.string.options_clear_history),
-                    subtitle = stringResource(R.string.settings_clear_history_summary),
-                    onClick = { showClearHistoryDialog = true }
-                )
-            }
+        SettingsSection(title = stringResource(R.string.settings_section_data)) {
+            SettingsActionRow(
+                icon = Icons.Default.FileUpload,
+                title = stringResource(R.string.settings_export_rules),
+                subtitle = stringResource(R.string.settings_export_rules_summary),
+                onClick = { exportLauncher.launch("fuckclip_rules_backup.json") }
+            )
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            SettingsActionRow(
+                icon = Icons.Default.FileDownload,
+                title = stringResource(R.string.settings_import_rules),
+                subtitle = stringResource(R.string.settings_import_rules_summary),
+                onClick = { importLauncher.launch(arrayOf("application/json", "*/*")) }
+            )
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            LogKeepAliveSetting()
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            SettingsActionRow(
+                icon = Icons.Default.DeleteSweep,
+                title = stringResource(R.string.options_clear_history),
+                subtitle = stringResource(R.string.settings_clear_history_summary),
+                onClick = { showClearHistoryDialog = true }
+            )
         }
 
         // About & Project Info Section
-        SettingsSectionTitle(title = stringResource(R.string.about_section_project))
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
-        ) {
-            Column {
-                SettingsActionRow(
-                    icon = Icons.Default.Code,
-                    title = stringResource(R.string.about_github),
-                    subtitle = viewModel.repoUrl,
-                    onClick = {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(viewModel.repoUrl))
-                        context.startActivity(intent)
-                    }
-                )
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                SettingsActionRow(
-                    icon = Icons.Default.Code,
-                    title = stringResource(R.string.about_license),
-                    subtitle = stringResource(R.string.about_license_desc),
-                    onClick = { showLicenseDialog = true }
-                )
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                SettingsCreditRow(
-                    title = stringResource(R.string.about_dev_original),
-                    name = stringResource(R.string.about_dev_original_name)
-                )
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                SettingsCreditRow(
-                    title = stringResource(R.string.about_dev_author),
-                    name = stringResource(R.string.about_dev_author_name)
-                )
-            }
+        SettingsSection(title = stringResource(R.string.about_section_project)) {
+            SettingsActionRow(
+                icon = Icons.Default.Code,
+                title = stringResource(R.string.about_github),
+                subtitle = viewModel.repoUrl,
+                onClick = {
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(viewModel.repoUrl))
+                    context.startActivity(intent)
+                }
+            )
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            SettingsActionRow(
+                icon = Icons.Default.Code,
+                title = stringResource(R.string.about_license),
+                subtitle = stringResource(R.string.about_license_desc),
+                onClick = { showLicenseDialog = true }
+            )
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            SettingsCreditRow(
+                title = stringResource(R.string.about_dev_original),
+                name = stringResource(R.string.about_dev_original_name)
+            )
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            SettingsCreditRow(
+                title = stringResource(R.string.about_dev_author),
+                name = stringResource(R.string.about_dev_author_name)
+            )
         }
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -299,62 +259,36 @@ fun SettingsScreen(
 
     // Clear History Dialog
     if (showClearHistoryDialog) {
-        AlertDialog(
-            onDismissRequest = { showClearHistoryDialog = false },
-            title = { Text(stringResource(R.string.options_clear_history)) },
-            text = { Text(stringResource(R.string.log_clear_including_archive)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        viewModel.clearHistory()
-                        showClearHistoryDialog = false
-                    }
-                ) {
-                    Text(stringResource(android.R.string.ok))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showClearHistoryDialog = false }) {
-                    Text(stringResource(android.R.string.cancel))
-                }
+        MiuixDialog(
+            title = stringResource(R.string.options_clear_history),
+            onDismiss = { showClearHistoryDialog = false },
+            confirmText = stringResource(android.R.string.ok),
+            onConfirm = {
+                viewModel.clearHistory()
+                showClearHistoryDialog = false
             }
-        )
+        ) {
+            Text(stringResource(R.string.log_clear_including_archive))
+        }
     }
 
     // License Dialog
     if (showLicenseDialog) {
-        AlertDialog(
-            onDismissRequest = { showLicenseDialog = false },
-            title = { Text(stringResource(R.string.about_license)) },
-            text = {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.ui_license_summary),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(viewModel.licenseUrl))
-                        context.startActivity(intent)
-                    }
-                ) {
-                    Text(stringResource(R.string.ui_license_view_full))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showLicenseDialog = false }) {
-                    Text(stringResource(R.string.ui_close))
-                }
+        MiuixDialog(
+            title = stringResource(R.string.about_license),
+            onDismiss = { showLicenseDialog = false },
+            dismissText = stringResource(R.string.ui_close),
+            confirmText = stringResource(R.string.ui_license_view_full),
+            onConfirm = {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(viewModel.licenseUrl))
+                context.startActivity(intent)
             }
-        )
+        ) {
+            Text(
+                text = stringResource(R.string.ui_license_summary),
+                style = MiuixTheme.textStyles.paragraph
+            )
+        }
     }
 
     // Frequent Read Throttle Config Dialog

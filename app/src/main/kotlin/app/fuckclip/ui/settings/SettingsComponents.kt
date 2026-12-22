@@ -1,32 +1,37 @@
 package app.fuckclip.ui.settings
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.fuckclip.R
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.SmallTitle
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.extra.SuperArrow
+import top.yukonga.miuix.kmp.extra.SuperSwitch
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.G2RoundedCornerShape
 
 /**
  * Header banner card displaying application title, version metadata, and active protection pill.
@@ -39,15 +44,13 @@ internal fun HeroHeaderCard(
     versionCode: Long,
     masterEnabled: Boolean
 ) {
+    val colors = MiuixTheme.colorScheme
+    val textColor = if (masterEnabled) colors.onPrimaryContainer else colors.onSurface
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (masterEnabled) {
-                MaterialTheme.colorScheme.primaryContainer
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant
-            }
+        colors = CardDefaults.defaultColors(
+            color = if (masterEnabled) colors.primaryContainer else colors.surface,
+            contentColor = textColor
         )
     ) {
         Column(
@@ -58,29 +61,21 @@ internal fun HeroHeaderCard(
         ) {
             Text(
                 text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.headlineMedium,
+                style = MiuixTheme.textStyles.title2,
                 fontWeight = FontWeight.Bold,
-                color = if (masterEnabled) {
-                    MaterialTheme.colorScheme.onPrimaryContainer
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                }
+                color = textColor
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = stringResource(R.string.ui_version_badge, versionName, versionCode),
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (masterEnabled) {
-                    MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
-                }
+                style = MiuixTheme.textStyles.body2,
+                color = textColor.copy(alpha = 0.8f)
             )
             Spacer(modifier = Modifier.height(8.dp))
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = G2RoundedCornerShape(12.dp),
                 color = if (masterEnabled) {
-                    MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+                    colors.primary.copy(alpha = 0.16f)
                 } else {
                     MaterialTheme.colorScheme.error.copy(alpha = 0.15f)
                 }
@@ -91,10 +86,10 @@ internal fun HeroHeaderCard(
                     } else {
                         stringResource(R.string.dashboard_status_pill_paused)
                     },
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MiuixTheme.textStyles.footnote1,
                     fontWeight = FontWeight.SemiBold,
                     color = if (masterEnabled) {
-                        MaterialTheme.colorScheme.primary
+                        textColor
                     } else {
                         MaterialTheme.colorScheme.error
                     },
@@ -111,14 +106,18 @@ internal fun HeroHeaderCard(
  * 设置分类组的分区标题文本。
  */
 @Composable
-internal fun SettingsSectionTitle(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 4.dp, top = 8.dp)
-    )
+internal fun SettingsSection(
+    title: String,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column {
+        SmallTitle(
+            text = title,
+            modifier = Modifier.semantics { heading() },
+            insideMargin = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+        )
+        Card(modifier = Modifier.fillMaxWidth(), content = content)
+    }
 }
 
 /**
@@ -133,34 +132,12 @@ internal fun SettingsActionRow(
     subtitle: String,
     onClick: () -> Unit
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        Spacer(modifier = Modifier.width(16.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Icon(
-            imageVector = Icons.Default.ChevronRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-        )
-    }
+    SuperArrow(
+        title = title,
+        summary = subtitle,
+        leftAction = { SettingsRowIcon(icon) },
+        onClick = onClick
+    )
 }
 
 /**
@@ -176,33 +153,23 @@ internal fun SettingsSwitchRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onCheckedChange(!checked) }
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        Spacer(modifier = Modifier.width(16.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange
-        )
-    }
+    SuperSwitch(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        title = title,
+        summary = subtitle,
+        leftAction = { SettingsRowIcon(icon) }
+    )
+}
+
+@Composable
+private fun SettingsRowIcon(icon: ImageVector) {
+    Icon(
+        imageVector = icon,
+        contentDescription = null,
+        modifier = Modifier.padding(end = 12.dp),
+        tint = MiuixTheme.colorScheme.primary
+    )
 }
 
 /**
@@ -224,19 +191,19 @@ internal fun SettingsCreditRow(
         Icon(
             imageVector = Icons.Default.Person,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary
+            tint = MiuixTheme.colorScheme.primary
         )
         Spacer(modifier = Modifier.width(16.dp))
         Text(
             text = title,
-            style = MaterialTheme.typography.titleSmall,
+            style = MiuixTheme.textStyles.body2,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.weight(1f)
         )
         Text(
             text = name,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = MiuixTheme.textStyles.body1,
+            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
         )
     }
 }

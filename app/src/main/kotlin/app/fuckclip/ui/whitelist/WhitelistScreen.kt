@@ -11,25 +11,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,7 +36,12 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.fuckclip.R
+import app.fuckclip.ui.SearchField
+import app.fuckclip.ui.component.MiuixDialog
 import org.koin.androidx.compose.koinViewModel
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 
 /**
  * Whitelist configuration screen allowing users to search and configure Ask, Allow, or Deny rules per application.
@@ -73,27 +70,36 @@ fun WhitelistScreen(
             .fillMaxSize()
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
-        // Search bar
-        OutlinedTextField(
-            value = searchQuery,
-            onValueChange = { viewModel.setSearchQuery(it) },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            placeholder = { Text(stringResource(R.string.options_search)) },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-            trailingIcon = {
-                if (searchQuery.isNotEmpty()) {
-                    IconButton(onClick = { viewModel.setSearchQuery("") }) {
-                        Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.action_clear))
+        SmallTopAppBar(
+            title = stringResource(R.string.title_app),
+            horizontalPadding = 0.dp,
+            defaultWindowInsetsPadding = false,
+            actions = {
+                IconButton(
+                    onClick = {
+                        val exported = viewModel.exportBackup()
+                        clipboardManager.setText(AnnotatedString(exported))
+                        Toast.makeText(context, context.getString(R.string.ui_copied_to_clipboard), Toast.LENGTH_SHORT).show()
                     }
+                ) {
+                    Icon(Icons.Default.FileUpload, contentDescription = stringResource(R.string.whitelist_export))
                 }
-            },
-            singleLine = true
+                IconButton(
+                    onClick = {
+                        importJsonText = ""
+                        showImportDialog = true
+                    }
+                ) {
+                    Icon(Icons.Default.FileDownload, contentDescription = stringResource(R.string.whitelist_import))
+                }
+            }
         )
+        Spacer(modifier = Modifier.height(8.dp))
+        SearchField(query = searchQuery, onQueryChange = viewModel::setSearchQuery)
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Filter chips and actions
+        // Rule filters
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -126,26 +132,6 @@ fun WhitelistScreen(
                 onClick = { viewModel.toggleShowSystemApps() },
                 label = { Text(stringResource(R.string.options_show_system)) }
             )
-
-            Spacer(modifier = Modifier.width(4.dp))
-
-            IconButton(
-                onClick = {
-                    val exported = viewModel.exportBackup()
-                    clipboardManager.setText(AnnotatedString(exported))
-                    Toast.makeText(context, context.getString(R.string.ui_copied_to_clipboard), Toast.LENGTH_SHORT).show()
-                }
-            ) {
-                Icon(Icons.Default.FileUpload, contentDescription = stringResource(R.string.whitelist_export))
-            }
-            IconButton(
-                onClick = {
-                    importJsonText = ""
-                    showImportDialog = true
-                }
-            ) {
-                Icon(Icons.Default.FileDownload, contentDescription = stringResource(R.string.whitelist_import))
-            }
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -201,51 +187,30 @@ fun WhitelistScreen(
 
     // Import JSON backup dialog
     if (showImportDialog) {
-        AlertDialog(
-            onDismissRequest = { showImportDialog = false },
-            title = { Text(stringResource(R.string.whitelist_import_title)) },
-            text = {
-                Column {
-                    Text(stringResource(R.string.whitelist_import_hint))
-                    Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = importJsonText,
-                        onValueChange = { importJsonText = it },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(140.dp),
-                        placeholder = { Text("{\n  \"rules\": [...] \n}") }
-                    )
+        MiuixDialog(
+            title = stringResource(R.string.whitelist_import_title),
+            onDismiss = { showImportDialog = false },
+            dismissText = stringResource(R.string.ui_close),
+            confirmText = stringResource(R.string.whitelist_import_confirm),
+            onConfirm = {
+                val result = viewModel.importBackup(importJsonText)
+                val message = if (result.isSuccess) {
+                    showImportDialog = false
+                    context.getString(R.string.whitelist_import_success, result.getOrNull() ?: 0)
+                } else {
+                    context.getString(R.string.whitelist_import_failed)
                 }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val result = viewModel.importBackup(importJsonText)
-                        if (result.isSuccess) {
-                            Toast.makeText(
-                                context,
-                                context.getString(R.string.whitelist_import_success, result.getOrNull() ?: 0),
-                                Toast.LENGTH_SHORT
-                            ).show()
-                            showImportDialog = false
-                        } else {
-                            Toast.makeText(
-                                context,
-                                context.getString(R.string.whitelist_import_failed),
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                    }
-                ) {
-                    Text(stringResource(R.string.whitelist_import_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showImportDialog = false }) {
-                    Text(stringResource(R.string.ui_close))
-                }
+                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
             }
-        )
+        ) {
+            Text(stringResource(R.string.whitelist_import_hint))
+            Spacer(modifier = Modifier.height(8.dp))
+            OutlinedTextField(
+                value = importJsonText,
+                onValueChange = { importJsonText = it },
+                modifier = Modifier.fillMaxWidth().height(140.dp),
+                placeholder = { Text("{\n  \"rules\": [...] \n}") }
+            )
+        }
     }
 }

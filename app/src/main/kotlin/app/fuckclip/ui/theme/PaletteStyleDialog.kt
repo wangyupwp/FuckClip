@@ -1,25 +1,25 @@
 package app.fuckclip.ui.theme
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.fuckclip.R
+import app.fuckclip.ui.component.MiuixDialog
 import com.materialkolor.PaletteStyle
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
  * Selection dialog for Material 3 palette style algorithm.
@@ -40,38 +40,27 @@ internal fun PaletteStyleDialog(
         PaletteStyle.Monochrome
     )
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.theme_style)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                styles.forEach { style ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onStyleSelected(style) }
-                            .padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(
-                            selected = currentStyle == style,
-                            onClick = { onStyleSelected(style) }
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = getPaletteStyleLabel(style),
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                    }
+    MiuixDialog(
+        title = stringResource(R.string.theme_style),
+        onDismiss = onDismiss
+    ) {
+        Column(modifier = Modifier.selectableGroup()) {
+            styles.forEach { style ->
+                val selected = currentStyle == style
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .selectable(selected, role = Role.RadioButton) { onStyleSelected(style) }
+                        .padding(horizontal = 8.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RadioButton(selected = selected, onClick = null)
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(text = getPaletteStyleLabel(style), style = MiuixTheme.textStyles.body1)
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(android.R.string.cancel))
-            }
         }
-    )
+    }
 }
 
 /**

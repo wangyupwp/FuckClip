@@ -15,9 +15,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.fuckclip.R
 import org.koin.androidx.compose.koinViewModel
+import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 
 /**
  * Redesigned dashboard home screen providing real-time status banners, metrics cards, quick shortcuts, and device environment specs.
@@ -49,60 +52,67 @@ fun HomeScreen(
 
     val context = LocalContext.current
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        // 1. Hero Status Banner
-        HeroStatusCard(
-            isActivated = isActivated,
-            masterEnabled = masterEnabled,
-            frameworkDesc = frameworkDesc
+    Column(modifier = modifier.fillMaxSize()) {
+        SmallTopAppBar(
+            title = stringResource(R.string.app_name),
+            defaultWindowInsetsPadding = false,
+            horizontalPadding = 20.dp
         )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            // 1. Hero Status Banner
+            HeroStatusCard(
+                isActivated = isActivated,
+                masterEnabled = masterEnabled,
+                frameworkDesc = frameworkDesc
+            )
 
-        // 2. Global Protection Master Switch
-        MasterSwitchCard(
-            masterEnabled = masterEnabled,
-            onToggle = { viewModel.setMasterEnabled(it) }
-        )
+            // 2. Global Protection Master Switch
+            MasterSwitchCard(
+                masterEnabled = masterEnabled,
+                onToggle = { viewModel.setMasterEnabled(it) }
+            )
 
-        // 3. Metrics Overview Grid (3 columns)
-        MetricsOverviewGrid(
-            whitelistCount = whitelistCount,
-            deniedCount = deniedCount,
-            grantedCount = grantedCount,
-            onRulesClick = onNavigateToWhitelist,
-            onDeniedClick = onNavigateToLog,
-            onGrantedClick = onNavigateToLog
-        )
+            // 3. Metrics Overview Grid (3 columns)
+            MetricsOverviewGrid(
+                whitelistCount = whitelistCount,
+                deniedCount = deniedCount,
+                grantedCount = grantedCount,
+                onRulesClick = onNavigateToWhitelist,
+                onDeniedClick = onNavigateToLog,
+                onGrantedClick = onNavigateToLog
+            )
 
-        // 4. Rogue App Limiter Card
-        RogueThrottleCard(
-            enabled = rogueThrottleEnabled,
-            denyCooldownSeconds = denyCooldownSeconds,
-            maxReadFrequency = maxReadFrequency,
-            readTolerance = readTolerance,
-            onToggle = { viewModel.setRogueThrottleEnabled(it) },
-            onConfigure = { showThrottleDialog = true }
-        )
+            // 4. Rogue App Limiter Card
+            RogueThrottleCard(
+                enabled = rogueThrottleEnabled,
+                denyCooldownSeconds = denyCooldownSeconds,
+                maxReadFrequency = maxReadFrequency,
+                readTolerance = readTolerance,
+                onToggle = { viewModel.setRogueThrottleEnabled(it) },
+                onConfigure = { showThrottleDialog = true }
+            )
 
-        // 5. Quick Access Shortcuts
-        QuickActionsCard(
-            onNavigateToWhitelist = onNavigateToWhitelist,
-            onNavigateToLog = onNavigateToLog,
-            onNavigateToTheme = onNavigateToTheme
-        )
+            // 5. Quick Access Shortcuts
+            QuickActionsCard(
+                onNavigateToWhitelist = onNavigateToWhitelist,
+                onNavigateToLog = onNavigateToLog,
+                onNavigateToTheme = onNavigateToTheme
+            )
 
-        // 6. Device Environment Info
-        DeviceInfoCard(
-            deviceInfo = deviceInfo,
-            onCopy = { label, value -> copyTextToClipboard(context, label, value) }
-        )
+            // 6. Device Environment Info
+            DeviceInfoCard(
+                deviceInfo = deviceInfo,
+                onCopy = { label, value -> copyTextToClipboard(context, label, value) }
+            )
 
-        Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(16.dp))
+        }
     }
 
     if (showThrottleDialog) {

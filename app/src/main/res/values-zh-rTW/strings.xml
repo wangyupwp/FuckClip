@@ -66,6 +66,7 @@
     <string name="settings_version">版本 %1$s (%2$d)</string>
 
     <string name="title_theme">主題</string>
+    <string name="action_back">返回</string>
     <string name="theme_mode">主題模式</string>
     <string name="theme_mode_system">跟隨系統</string>
     <string name="theme_mode_light">淺色模式</string>

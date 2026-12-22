@@ -7,20 +7,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Brightness1
 import androidx.compose.material.icons.filled.Brightness3
 import androidx.compose.material.icons.filled.Brightness4
 import androidx.compose.material.icons.filled.Brightness7
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +21,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.fuckclip.R
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Switch
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.G2RoundedCornerShape
 
 /**
  * Preview card demonstrating active theme colors and UI elements.
@@ -36,12 +38,8 @@ import app.fuckclip.R
  */
 @Composable
 internal fun ThemePreviewCard(modifier: Modifier = Modifier) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
-        )
-    ) {
+    val colors = MiuixTheme.colorScheme
+    Card(modifier = modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -50,14 +48,15 @@ internal fun ThemePreviewCard(modifier: Modifier = Modifier) {
         ) {
             Text(
                 text = stringResource(R.string.theme_preview),
-                style = MaterialTheme.typography.titleSmall,
+                style = MiuixTheme.textStyles.subtitle,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
             )
 
             Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                colors = CardDefaults.defaultColors(
+                    color = colors.primaryContainer,
+                    contentColor = colors.onPrimaryContainer
                 ),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -70,8 +69,9 @@ internal fun ThemePreviewCard(modifier: Modifier = Modifier) {
                 ) {
                     Text(
                         text = stringResource(R.string.theme_preview_sample_card),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.weight(1f),
+                        style = MiuixTheme.textStyles.body2,
+                        color = colors.onPrimaryContainer,
                         fontWeight = FontWeight.Medium
                     )
                     Switch(
@@ -82,17 +82,12 @@ internal fun ThemePreviewCard(modifier: Modifier = Modifier) {
                 }
             }
 
-            Row(
+            TextButton(
+                text = stringResource(R.string.theme_preview_sample_button),
+                onClick = {},
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Button(
-                    onClick = {},
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(stringResource(R.string.theme_preview_sample_button))
-                }
-            }
+                colors = ButtonDefaults.textButtonColorsPrimary()
+            )
         }
     }
 }
@@ -114,7 +109,7 @@ internal fun ThemeModeSelector(
     ) {
         Text(
             text = stringResource(R.string.theme_mode),
-            style = MaterialTheme.typography.titleMedium,
+            style = MiuixTheme.textStyles.subtitle,
             fontWeight = FontWeight.Medium
         )
 
@@ -135,7 +130,7 @@ internal fun ThemeModeSelector(
                 Surface(
                     onClick = { onModeSelected(mode) },
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = G2RoundedCornerShape(12.dp),
                     color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
                     border = if (selected) androidx.compose.foundation.BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null
                 ) {
@@ -152,7 +147,7 @@ internal fun ThemeModeSelector(
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = stringResource(titleRes),
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MiuixTheme.textStyles.footnote2,
                             color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1
                         )

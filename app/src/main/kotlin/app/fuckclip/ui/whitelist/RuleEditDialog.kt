@@ -1,17 +1,14 @@
 package app.fuckclip.ui.whitelist
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -23,6 +20,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.fuckclip.R
 import app.fuckclip.core.model.WhitelistRule
+import app.fuckclip.ui.component.MiuixDialog
+import top.yukonga.miuix.kmp.basic.TextButton
 
 /**
  * Dialog allowing users to edit independent read and write rules for an application.
@@ -39,66 +38,49 @@ internal fun RuleEditDialog(
     var selectedReadRule by remember { mutableIntStateOf(app.readRule) }
     var selectedWriteRule by remember { mutableIntStateOf(app.writeRule) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Column {
-                Text(text = app.label, style = MaterialTheme.typography.titleLarge)
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = app.packageName,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        },
-        text = {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = stringResource(R.string.ui_rule_section_read),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                RuleSelectorRow(
-                    selectedRule = selectedReadRule,
-                    onSelect = { selectedReadRule = it }
-                )
-
-                Spacer(modifier = Modifier.height(18.dp))
-
-                Text(
-                    text = stringResource(R.string.ui_rule_section_write),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                RuleSelectorRow(
-                    selectedRule = selectedWriteRule,
-                    onSelect = { selectedWriteRule = it }
-                )
-            }
-        },
-        confirmButton = {
+    MiuixDialog(
+        title = app.label,
+        onDismiss = onDismiss,
+        confirmText = stringResource(R.string.action_save),
+        onConfirm = { onSave(selectedReadRule, selectedWriteRule) }
+    ) {
+        Text(
+            text = app.packageName,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(
+            text = stringResource(R.string.ui_rule_section_read),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        RuleSelectorRow(
+            selectedRule = selectedReadRule,
+            onSelect = { selectedReadRule = it }
+        )
+        Spacer(modifier = Modifier.height(18.dp))
+        Text(
+            text = stringResource(R.string.ui_rule_section_write),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        RuleSelectorRow(
+            selectedRule = selectedWriteRule,
+            onSelect = { selectedWriteRule = it }
+        )
+        if (app.isConfigured) {
+            Spacer(modifier = Modifier.height(12.dp))
             TextButton(
-                onClick = { onSave(selectedReadRule, selectedWriteRule) }
-            ) {
-                Text(stringResource(R.string.action_save))
-            }
-        },
-        dismissButton = {
-            Row {
-                if (app.isConfigured) {
-                    TextButton(onClick = onReset) {
-                        Text(stringResource(R.string.action_reset_default))
-                    }
-                }
-                TextButton(onClick = onDismiss) {
-                    Text(stringResource(android.R.string.cancel))
-                }
-            }
+                text = stringResource(R.string.action_reset_default),
+                onClick = onReset,
+                minHeight = 48.dp,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
-    )
+    }
 }
 
 /**

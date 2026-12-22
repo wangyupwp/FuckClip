@@ -13,17 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,7 +34,14 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.fuckclip.R
 import app.fuckclip.core.model.HookLog
+import app.fuckclip.ui.SearchField
+import app.fuckclip.ui.component.MiuixDialog
 import org.koin.androidx.compose.koinViewModel
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.SmallTopAppBar
+import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -69,27 +69,13 @@ fun LogScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
-        // Top Bar Row
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column {
-                Text(
-                    text = stringResource(R.string.title_history),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = stringResource(R.string.ui_record_title),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        SmallTopAppBar(
+            title = stringResource(R.string.title_history),
+            horizontalPadding = 0.dp,
+            defaultWindowInsetsPadding = false,
+            actions = {
                 TextButton(onClick = { showArchive = true }) {
                     Text(stringResource(R.string.log_archive_title))
                 }
@@ -103,28 +89,13 @@ fun LogScreen(
                     }
                 }
             }
-        }
+        )
 
         Spacer(modifier = Modifier.height(12.dp))
 
         if (allLogs.isNotEmpty()) {
             // Search bar
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { viewModel.setSearchQuery(it) },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                placeholder = { Text(stringResource(R.string.options_search)) },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.setSearchQuery("") }) {
-                            Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.action_clear))
-                        }
-                    }
-                },
-                singleLine = true
-            )
+            SearchField(query = searchQuery, onQueryChange = viewModel::setSearchQuery)
 
             Spacer(modifier = Modifier.height(10.dp))
 
@@ -210,29 +181,35 @@ fun LogScreen(
 
     // Clear History Confirmation Dialog
     if (showClearConfirmDialog) {
-        AlertDialog(
-            onDismissRequest = { showClearConfirmDialog = false },
-            title = { Text(stringResource(R.string.settings_clear_history_confirm)) },
-            text = { Text(stringResource(R.string.log_clear_including_archive)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        viewModel.clearLogs()
-                        showClearConfirmDialog = false
-                    }
-                ) {
-                    Text(
+        MiuixDialog(
+            title = stringResource(R.string.settings_clear_history_confirm),
+            onDismiss = { showClearConfirmDialog = false },
+            actions = {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    MiuixTextButton(
+                        text = stringResource(android.R.string.cancel),
+                        onClick = { showClearConfirmDialog = false },
+                        modifier = Modifier.weight(1f),
+                        minHeight = 48.dp
+                    )
+                    MiuixTextButton(
                         text = stringResource(android.R.string.ok),
-                        color = MaterialTheme.colorScheme.error
+                        onClick = {
+                            viewModel.clearLogs()
+                            showClearConfirmDialog = false
+                        },
+                        modifier = Modifier.weight(1f),
+                        minHeight = 48.dp,
+                        colors = ButtonDefaults.textButtonColors(
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            textColor = MaterialTheme.colorScheme.onErrorContainer
+                        )
                     )
                 }
-            },
-            dismissButton = {
-                TextButton(onClick = { showClearConfirmDialog = false }) {
-                    Text(stringResource(android.R.string.cancel))
-                }
             }
-        )
+        ) {
+            Text(stringResource(R.string.log_clear_including_archive))
+        }
     }
 }
 

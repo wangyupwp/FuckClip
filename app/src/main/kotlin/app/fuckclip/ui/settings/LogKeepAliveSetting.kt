@@ -9,9 +9,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +20,8 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.fuckclip.R
 import app.fuckclip.service.LogKeepAliveService
+import app.fuckclip.ui.component.MiuixDialog
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 internal fun LogKeepAliveSetting() {
@@ -68,21 +67,16 @@ internal fun LogKeepAliveSetting() {
     )
 
     if (showNotificationSettings) {
-        AlertDialog(
-            onDismissRequest = { showNotificationSettings = false },
-            title = { Text(stringResource(R.string.settings_log_keepalive_title)) },
-            text = { Text(stringResource(R.string.log_keepalive_notifications_required)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    showNotificationSettings = false
-                    context.startActivity(LogKeepAliveService.notificationSettingsIntent(context))
-                }) { Text(stringResource(R.string.log_keepalive_open_notification_settings)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showNotificationSettings = false }) {
-                    Text(stringResource(android.R.string.cancel))
-                }
+        MiuixDialog(
+            title = stringResource(R.string.settings_log_keepalive_title),
+            onDismiss = { showNotificationSettings = false },
+            confirmText = stringResource(R.string.log_keepalive_open_notification_settings),
+            onConfirm = {
+                showNotificationSettings = false
+                context.startActivity(LogKeepAliveService.notificationSettingsIntent(context))
             }
-        )
+        ) {
+            Text(stringResource(R.string.log_keepalive_notifications_required))
+        }
     }
 }

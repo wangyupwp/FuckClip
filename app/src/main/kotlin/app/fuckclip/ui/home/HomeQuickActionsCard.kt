@@ -1,25 +1,17 @@
 package app.fuckclip.ui.home
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.SecurityUpdateGood
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,6 +24,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.fuckclip.R
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.extra.SuperArrow
+import top.yukonga.miuix.kmp.utils.G2RoundedCornerShape
 
 /**
  * Quick access shortcuts card for navigation to Whitelist, Log, and Theme screens.
@@ -58,37 +54,28 @@ internal fun QuickActionsCard(
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+            cornerRadius = 20.dp
         ) {
-            Column {
-                QuickActionRow(
-                    icon = Icons.Default.SecurityUpdateGood,
-                    title = stringResource(R.string.title_app),
-                    subtitle = stringResource(R.string.dashboard_quick_apps_desc),
-                    onClick = onNavigateToWhitelist
-                )
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
-                )
-                QuickActionRow(
-                    icon = Icons.Default.History,
-                    title = stringResource(R.string.title_history),
-                    subtitle = stringResource(R.string.dashboard_quick_history_desc),
-                    onClick = onNavigateToLog
-                )
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
-                )
-                QuickActionRow(
-                    icon = Icons.Default.Palette,
-                    title = stringResource(R.string.title_theme),
-                    subtitle = stringResource(R.string.dashboard_quick_theme_desc),
-                    onClick = onNavigateToTheme
-                )
-            }
+            QuickActionRow(
+                icon = Icons.Default.SecurityUpdateGood,
+                title = stringResource(R.string.title_app),
+                subtitle = stringResource(R.string.dashboard_quick_apps_desc),
+                onClick = onNavigateToWhitelist
+            )
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            QuickActionRow(
+                icon = Icons.Default.History,
+                title = stringResource(R.string.title_history),
+                subtitle = stringResource(R.string.dashboard_quick_history_desc),
+                onClick = onNavigateToLog
+            )
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            QuickActionRow(
+                icon = Icons.Default.Palette,
+                title = stringResource(R.string.title_theme),
+                subtitle = stringResource(R.string.dashboard_quick_theme_desc),
+                onClick = onNavigateToTheme
+            )
         }
     }
 }
@@ -99,54 +86,32 @@ internal fun QuickActionsCard(
  * 快捷控制卡片内的单行项目。
  */
 @Composable
-internal fun QuickActionRow(
+private fun QuickActionRow(
     icon: ImageVector,
     title: String,
     subtitle: String,
     onClick: () -> Unit
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(38.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp)
-            )
-        }
-
-        Spacer(modifier = Modifier.width(14.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-
-        Icon(
-            imageVector = Icons.Default.ChevronRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
+    SuperArrow(
+        title = title,
+        summary = subtitle,
+        leftAction = {
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(G2RoundedCornerShape(10.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        },
+        insideMargin = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        onClick = onClick
+    )
 }

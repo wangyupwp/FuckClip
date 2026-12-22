@@ -13,24 +13,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,7 +30,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.Switch
 import app.fuckclip.R
+import app.fuckclip.ui.component.MiuixDialog
 
 /**
  * Interactive card displaying rogue application frequent read restriction toggle and status pill.
@@ -57,10 +53,7 @@ internal fun RogueThrottleCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
-        )
+        cornerRadius = 20.dp
     ) {
         Column(
             modifier = Modifier
@@ -188,171 +181,158 @@ internal fun RogueThrottleConfigDialog(
     val frequencyOptions = listOf(3, 5, 10)
     val toleranceOptions = listOf(1, 2, 3, 5, 10)
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = stringResource(R.string.home_rogue_throttle_config_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
-        },
-        text = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                // Section 1: Deny Cooldown
-                Column {
-                    Text(
-                        text = stringResource(R.string.home_rogue_throttle_cooldown_label),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = stringResource(R.string.home_rogue_throttle_cooldown_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        cooldownOptions.forEach { sec ->
-                            val selected = sec == denyCooldownSeconds
-                            FilterChip(
-                                selected = selected,
-                                onClick = { onSelectDenyCooldown(sec) },
-                                label = {
-                                    Text(
-                                        text = stringResource(R.string.home_rogue_throttle_seconds, sec),
-                                        style = MaterialTheme.typography.labelSmall
-                                    )
-                                },
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
-                }
-
-                // Section 2: Grant Burst Window
-                Column {
-                    Text(
-                        text = stringResource(R.string.home_rogue_throttle_grant_burst_label),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = stringResource(R.string.home_rogue_throttle_grant_burst_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        grantBurstOptions.forEach { sec ->
-                            val selected = sec == grantBurstSeconds
-                            FilterChip(
-                                selected = selected,
-                                onClick = { onSelectGrantBurst(sec) },
-                                label = {
-                                    Text(
-                                        text = stringResource(R.string.home_rogue_throttle_seconds, sec),
-                                        style = MaterialTheme.typography.labelSmall
-                                    )
-                                },
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
-                }
-
-                // Section 3: Read Rate Limit Frequency
-                Column {
-                    Text(
-                        text = stringResource(R.string.home_rogue_throttle_frequency_label),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = stringResource(R.string.home_rogue_throttle_frequency_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        frequencyOptions.forEach { count ->
-                            val selected = count == maxReadFrequency
-                            FilterChip(
-                                selected = selected,
-                                onClick = { onSelectMaxFrequency(count) },
-                                label = {
-                                    Text(
-                                        text = stringResource(R.string.home_rogue_throttle_times, count),
-                                        style = MaterialTheme.typography.labelSmall
-                                    )
-                                },
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
-                }
-
-                // Section 4: Reads tolerated before silent throttling starts
-                Column {
-                    Text(
-                        text = stringResource(R.string.home_rogue_throttle_tolerance_label),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = stringResource(R.string.home_rogue_throttle_tolerance_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        toleranceOptions.forEach { count ->
-                            val selected = count == readTolerance
-                            FilterChip(
-                                selected = selected,
-                                onClick = { onSelectReadTolerance(count) },
-                                label = {
-                                    Text(
-                                        text = stringResource(R.string.home_rogue_throttle_tolerance_times, count),
-                                        style = MaterialTheme.typography.labelSmall
-                                    )
-                                },
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
+    MiuixDialog(
+        title = stringResource(R.string.home_rogue_throttle_config_title),
+        onDismiss = onDismiss,
+        dismissText = stringResource(R.string.ui_close)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            // Section 1: Deny Cooldown
+            Column {
+                Text(
+                    text = stringResource(R.string.home_rogue_throttle_cooldown_label),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = stringResource(R.string.home_rogue_throttle_cooldown_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    cooldownOptions.forEach { sec ->
+                        val selected = sec == denyCooldownSeconds
+                        FilterChip(
+                            selected = selected,
+                            onClick = { onSelectDenyCooldown(sec) },
+                            label = {
+                                Text(
+                                    text = stringResource(R.string.home_rogue_throttle_seconds, sec),
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
                     }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.ui_close))
+
+            // Section 2: Grant Burst Window
+            Column {
+                Text(
+                    text = stringResource(R.string.home_rogue_throttle_grant_burst_label),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = stringResource(R.string.home_rogue_throttle_grant_burst_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    grantBurstOptions.forEach { sec ->
+                        val selected = sec == grantBurstSeconds
+                        FilterChip(
+                            selected = selected,
+                            onClick = { onSelectGrantBurst(sec) },
+                            label = {
+                                Text(
+                                    text = stringResource(R.string.home_rogue_throttle_seconds, sec),
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            }
+
+            // Section 3: Read Rate Limit Frequency
+            Column {
+                Text(
+                    text = stringResource(R.string.home_rogue_throttle_frequency_label),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = stringResource(R.string.home_rogue_throttle_frequency_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    frequencyOptions.forEach { count ->
+                        val selected = count == maxReadFrequency
+                        FilterChip(
+                            selected = selected,
+                            onClick = { onSelectMaxFrequency(count) },
+                            label = {
+                                Text(
+                                    text = stringResource(R.string.home_rogue_throttle_times, count),
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            }
+
+            // Section 4: Reads tolerated before silent throttling starts
+            Column {
+                Text(
+                    text = stringResource(R.string.home_rogue_throttle_tolerance_label),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = stringResource(R.string.home_rogue_throttle_tolerance_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    toleranceOptions.forEach { count ->
+                        val selected = count == readTolerance
+                        FilterChip(
+                            selected = selected,
+                            onClick = { onSelectReadTolerance(count) },
+                            label = {
+                                Text(
+                                    text = stringResource(R.string.home_rogue_throttle_tolerance_times, count),
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
             }
         }
-    )
+    }
 }
